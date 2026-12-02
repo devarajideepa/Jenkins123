@@ -34,11 +34,14 @@ pipeline {
                     def scannerHome = tool 'SonarScanner'
 
                     withSonarQubeEnv(
-                        installationName: 'SonarQube',
-                        credentialsId: 'sonarqube-token-new'
+                        installationName: 'SonarQube'
                     ) {
-                        withEnv(["SONAR_TOKEN=${env.SONAR_AUTH_TOKEN}"]) {
-
+                        withCredentials([
+                            string(
+                                credentialsId: 'sonarqube-token-new',
+                                variable: 'SONAR_TOKEN'
+                            )
+                        ]) {
                             sh '''
                                 if [ -z "$SONAR_TOKEN" ]; then
                                     echo "ERROR: SONAR_TOKEN is empty"
@@ -49,7 +52,7 @@ pipeline {
                                 echo "Checking SonarQube token..."
 
                                 curl -sS -u "$SONAR_TOKEN:" \
-                                http://54.206.114.220:9000/api/authentication/validate
+                                "$SONAR_HOST_URL/api/authentication/validate"
 
                                 echo
                             '''
