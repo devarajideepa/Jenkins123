@@ -4,7 +4,6 @@ pipeline {
 
     tools {
         nodejs 'NodeJS'
-        sonarScanner 'SonarScanner'
     }
 
     stages {
@@ -21,6 +20,10 @@ pipeline {
         }
 
         stage('Build') {
+            environment {
+                NODE_OPTIONS = '--openssl-legacy-provider'
+                CI = 'false'
+            }
             steps {
                 sh 'npm run build'
             }
@@ -28,8 +31,12 @@ pipeline {
 
         stage('SonarQube Analysis') {
             steps {
-                withSonarQubeEnv('SonarQube') {
-                    sh 'sonar-scanner'
+                script {
+                    def scannerHome = tool 'SonarScanner'
+
+                    withSonarQubeEnv('SonarQube') {
+                        sh "${scannerHome}/bin/sonar-scanner"
+                    }
                 }
             }
         }
