@@ -1,4 +1,3 @@
-
 pipeline {
     agent any
 
@@ -39,12 +38,20 @@ pipeline {
                         credentialsId: 'sonarqube-token-new'
                     ) {
                         withEnv(["SONAR_TOKEN=${env.SONAR_AUTH_TOKEN}"]) {
+
                             sh '''
                                 if [ -z "$SONAR_TOKEN" ]; then
                                     echo "ERROR: SONAR_TOKEN is empty"
                                     exit 1
                                 fi
+
                                 echo "SONAR_TOKEN is present"
+                                echo "Checking SonarQube token..."
+
+                                curl -sS -u "$SONAR_TOKEN:" \
+                                http://54.206.114.220:9000/api/authentication/validate
+
+                                echo
                             '''
 
                             sh "${scannerHome}/bin/sonar-scanner"
