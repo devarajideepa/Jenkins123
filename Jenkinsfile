@@ -35,7 +35,9 @@ pipeline {
                     def scannerHome = tool 'SonarScanner'
 
                     withSonarQubeEnv('SonarQube') {
-                        sh "${scannerHome}/bin/sonar-scanner"
+                        withEnv(["SONAR_TOKEN=${env.SONAR_AUTH_TOKEN}"]) {
+                            sh "${scannerHome}/bin/sonar-scanner"
+                        }
                     }
                 }
             }
